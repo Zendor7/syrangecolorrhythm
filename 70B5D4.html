@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>澹界流漾（#70B5D4）</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family:-apple-system,system-ui,"Noto Sans TC",sans-serif; margin:0; background:#fafafa; color:#111; }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 18px; }
+    .card { background:#fff; border:1px solid #eee; border-radius:16px; box-shadow:0 6px 18px rgba(0,0,0,.05); padding:18px; }
+    h1 { font-size:20px; margin:8px 0 16px; }
+    img.photo { width:100%; height:auto; border-radius:12px; border:1px solid #ddd; display:block; }
+    .row { display:flex; gap:12px; margin-top:16px; }
+    button { padding:12px 16px; border-radius:12px; border:0; background:#111; color:#fff; font-weight:700; cursor:pointer; }
+    .ghost { background:#f3f3f3; color:#111; }
+    .muted { color:#666; font-size:14px; min-height:1.6em; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>澹界流漾（#70B5D4）</h1>
+      <img id="photo" class="photo" src="70B5D4.jpg" alt="澹界流漾（#70B5D4）">
+      <div class="row">
+        <button id="shareBtn">分享到 Instagram</button>
+        <button id="saveBtn" class="ghost">先存圖</button>
+      </div>
+      <p class="muted" id="hint"></p>
+    </div>
+  </div>
+<script>
+(function(){
+  const NAME='澹界流漾', HEX='70B5D4', IMG='70B5D4.jpg';
+  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+  const isAndroid = /Android/.test(navigator.userAgent);
+
+  async function fetchFile(url) {
+    const res = await fetch(url);
+    const blob = await res.blob();
+    return new File([blob], `${NAME}_${HEX}` + (blob.type.includes('png')?'.png':'.jpg'), {type: blob.type || 'image/jpeg'});
+  }
+
+  async function share(){
+    const file = await fetchFile(IMG);
+    const data = { files: [file], title: `${NAME}（#${HEX}）`, text: `${NAME}（#${HEX}）` };
+    if (navigator.canShare && navigator.canShare(data)) { try { await navigator.share(data); return; } catch(e){} }
+    await save(); openIG();
+  }
+
+  async function save(){
+    const file = await fetchFile(IMG);
+    const url = URL.createObjectURL(file);
+    const a = document.createElement('a'); a.href=url; a.download=file.name;
+    document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+    hint(isIOS ? '已存圖，等會自動開 IG 限時相機。' : '已存圖，去 IG 上傳。');
+  }
+
+  function openIG(){
+    if (isIOS) setTimeout(()=>location.href='instagram://story-camera', 600);
+    else if (isAndroid) location.href='intent://camera#Intent;scheme=instagram;package=com.instagram.android;end';
+  }
+  function hint(t){ document.getElementById('hint').textContent = t; }
+
+  document.getElementById('shareBtn').addEventListener('click', share);
+  document.getElementById('saveBtn').addEventListener('click', save);
+  hint(isAndroid ? 'Android：按「分享到 Instagram」後選 Instagram。' : (isIOS ? 'iPhone：先「先存圖」，會自動開 IG 限時相機。' : '桌機預覽：先下載圖片，再用手機上傳。'));
+})();
+</script>
+</body>
+</html>
